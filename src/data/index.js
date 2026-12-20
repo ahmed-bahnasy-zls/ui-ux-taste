@@ -22,7 +22,7 @@ const screenshotItems = Object.entries(shots)
   .map(([p, url]) => {
     const file = fileName(p);
     const meta = designs[file] || {
-      title: 'Untitled', category: 'Uncategorized', tags: [], palette: [],
+      title: 'Untitled', category: 'Uncategorized', tags: [], components: [], palette: [],
       notes: 'No notes yet. Add an entry for this file in src/data/designs.js.', steal: [],
     };
     return { id: file, kind: 'screenshot', image: url, file: `images/${file}`, ...meta };

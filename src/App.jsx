@@ -25,7 +25,7 @@ export default function App() {
       if (kind !== 'all' && i.kind !== kind) return false;
       if (tags.length && !tags.every((t) => i.tags.includes(t))) return false;
       if (!q) return true;
-      return [i.title, i.category, i.notes, i.type, i.url, ...i.tags, ...(i.steal || [])]
+      return [i.title, i.category, i.notes, i.type, i.url, ...i.tags, ...(i.steal || []), ...(i.components || [])]
         .filter(Boolean).join(' ').toLowerCase().includes(q);
     });
   }, [kind, query, tags]);

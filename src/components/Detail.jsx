@@ -18,9 +18,13 @@ function toPrompt(item) {
     `Design reference: ${item.title}${item.url ? ` (${item.url})` : ''}`,
     item.file ? `Image: ${item.file}` : null,
     `Category: ${item.category}`,
-    `Mood: ${item.tags.join(', ')}`,
+    `Tags: ${item.tags.join(', ')}`,
+    item.components?.length ? `Components: ${item.components.join(', ')}` : null,
     item.palette.length ? `Palette: ${item.palette.join(', ')}` : null,
     item.type ? `Typography: ${item.type}` : null,
+    item.library
+      ? `Design spec: ux-ui-agent-skills library "${item.library}" (design-systems/library/${item.library}/DESIGN.md)`
+      : null,
     `Why it works: ${item.notes}`,
     item.steal?.length ? `Borrow:\n${item.steal.map((s) => `- ${s}`).join('\n')}` : null,
   ];
@@ -114,6 +118,13 @@ export default function Detail({ item, onClose, onPrev, onNext }) {
             <section>
               <h4>Typography</h4>
               <p className="muted">{item.type}</p>
+            </section>
+          )}
+
+          {item.components?.length > 0 && (
+            <section>
+              <h4>Components</h4>
+              <div className="card-tags">{item.components.map((c) => <span key={c}>{c}</span>)}</div>
             </section>
           )}
 
