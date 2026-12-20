@@ -1,0 +1,113 @@
+/* Design tokens for the taste gallery. styles.css only consumes these. */
+:root {
+  /* Color primitives */
+  --paper: #f6f4ef;
+  --paper-2: #efece5;
+  --white: #ffffff;
+  --ink: #1a1814;
+  --ink-hover: #33302a;
+  --ink-2: #4a463f;
+  --ink-3: #6f6a61;
+  --line: #e2ded5;
+  --line-strong: #cfc9bd;
+  --rust: #b5452a;
+
+  /* Color semantics */
+  --bg: var(--paper);
+  --surface: var(--white);
+  --surface-muted: var(--paper-2);
+  --surface-glass: rgb(255 255 255 / 0.92);
+  --text: var(--ink);
+  --text-2: var(--ink-2);
+  --text-muted: var(--ink-3);
+  --text-inverse: var(--paper);
+  --border: var(--line);
+  --border-strong: var(--line-strong);
+  --accent: var(--rust);
+  --focus: var(--rust);
+  --scrim: rgb(26 24 20 / 0.55);
+  --swatch-edge: rgb(0 0 0 / 0.08);
+
+  /* Type */
+  --font-display: 'Instrument Serif', Georgia, serif;
+  --font-ui: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --text-2xs: 11px;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-md: 14px;
+  --text-base: 15px;
+  --text-lg: 16px;
+  --text-xl: 17px;
+  --display-sm: 40px;
+  --display-md: 56px;
+  --display-lg: 112px;
+  --display-fluid: 9vw;
+
+  /* Space (4px base) */
+  --space-0-5: 2px;
+  --space-1: 4px;
+  --space-1-5: 6px;
+  --space-2: 8px;
+  --space-2-5: 10px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-4-5: 18px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-14: 56px;
+  --space-16: 64px;
+  --space-18: 72px;
+  --space-22: 88px;
+  --space-24: 96px;
+
+  /* Sizes */
+  --hairline: 1px;
+  --border-thick: 1.5px;
+  --focus-ring: 2px;
+  --dot: 6px;
+  --swatch-sm: 14px;
+  --swatch-md: 22px;
+  --icon-btn: 36px;
+  --control-h: 42px;
+  --button-h: 44px;
+  --card-min: 300px;
+  --search-w: 360px;
+  --palette-min: 100px;
+  --lede-w: 560px;
+  --hero-w: 760px;
+  --panel-w: 380px;
+  --dialog-w: 1320px;
+  --dialog-h: 880px;
+  --page-w: 1360px;
+  --fallback-h: 60vh;
+
+  /* Radius */
+  --radius-xs: 5px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+
+  /* Elevation */
+  --shadow: 0 1px 2px rgb(26 24 20 / 0.04), 0 8px 24px rgb(26 24 20 / 0.06);
+  --shadow-hover: 0 2px 4px rgb(26 24 20 / 0.05), 0 18px 40px rgb(26 24 20 / 0.12);
+  --shadow-badge: 0 1px 2px rgb(0 0 0 / 0.08);
+  --shadow-dialog: 0 30px 80px rgb(0 0 0 / 0.3);
+  --blur-sm: 6px;
+  --blur-md: 12px;
+  --lift: -3px;
+  --rise: 12px;
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur-fast: 0.15s;
+  --dur: 0.2s;
+  --dur-slow: 0.3s;
+  --dur-slower: 0.6s;
+  --dur-press: 0.1s;
+}
