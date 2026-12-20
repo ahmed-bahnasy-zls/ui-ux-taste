@@ -3,6 +3,8 @@
 A personal gallery of designs and websites I like, with notes on why each one works. It is my reference for
 UI work with Claude Code. `TASTE.md` is the short summary of the patterns.
 
+**Live:** https://ahmed-bahnasy-zls.github.io/ui-ux-taste/ (redeploys on every push to `main`)
+
 ```bash
 npm install
 npm run dev        # http://localhost:5173
