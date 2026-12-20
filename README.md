@@ -24,10 +24,20 @@ Or ask Claude Code to do it from any project: "add this screenshot to my taste l
 
 ## Using it with Claude Code
 
-The `ui-taste` skill (`skills/ui-taste/`) connects the gallery to Claude Code. For UI work it picks 2-3
-references that fit the task, opens their screenshots (and, for websites, the plugin's measured spec), and
-writes a short taste brief: references, the 1-3 moves to borrow, palette, type and layout. The design skills
-(frontend-design, ux-ui-agent-skills) then build to that brief.
+The `ui-taste` skill (`skills/ui-taste/`) connects the gallery to Claude Code. For UI work it:
+
+1. loads the design skills that fit (frontend-design and the ux-ui-agent-skills ones), so you don't have to
+   name them;
+2. picks 2-3 references and looks at them: the screenshots, the plugin's measured spec for websites, and a
+   site's live page (pricing, sign-up, docs) when the homepage screenshot doesn't show what's needed;
+3. writes a short taste brief (references, the 1-3 moves to borrow, palette, type, layout) that the design
+   skills build to.
+
+Ask for several options and you get one brief per option, each built on different references, shown side by
+side before anything is built. Claude Code asks once before loading the skill (it pre-approves reading this
+folder), and before the first live-page capture in a session.
+
+To look at any page yourself: `node scripts/capture-sites.mjs --url <url> --out <file.png> [--height 1600]`.
 
 **Set up on a machine** (run in this folder):
 
