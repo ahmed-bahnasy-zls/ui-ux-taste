@@ -24,8 +24,11 @@ for file tools).
 | File | What it holds |
 |---|---|
 | `TASTE.md` | Principles that hold everywhere, the menu of moves with the references that use them, and the generated-UI defaults to watch for. Read it every time. |
-| `src/data/designs.js` | The screenshots, keyed by file name in `images/`: title, category, tags, components, palette, type, notes, and `steal` (the moves worth borrowing). |
-| `src/data/websites.js` | The websites: the same fields plus `url`, a screenshot of the homepage's first screen at `images/websites/<id>.png`, and `library`, the name of a full measured spec in the ux-ui-agent-skills plugin. |
+| `src/data/designs.json` | The screenshots, keyed by file name in `images/`: title, category, tags, components, palette, type, notes, and `steal` (the moves worth borrowing). |
+| `src/data/websites.json` | The websites: the same fields plus `url`, a screenshot of the homepage's first screen at `images/websites/<id>.png`, and `library`, the name of a full measured spec in the ux-ui-agent-skills plugin. |
+
+Any entry can also have `moreImages`: further screenshots of the same design, in `images/more/`. Entries with an
+`added` date are newer than the rest, so they say most about the user's current taste.
 
 If the folder isn't there (another machine, a cloud session), fetch the same paths from
 `https://raw.githubusercontent.com/ahmed-bahnasy-zls/ui-ux-taste/main/`. Don't use the live gallery
@@ -72,7 +75,8 @@ archetypes. Asked for several options? Read "Several options" below before picki
 
 ## 3. Look at them
 
-The notes are a summary; the screenshots are the reference. Open each chosen image with Read.
+The notes are a summary; the screenshots are the reference. Open each chosen image with Read,
+including its `moreImages`.
 
 - **Tall full-page shots** get scaled down. To study one section, crop it into the scratchpad first,
   then open the crop:
@@ -164,12 +168,15 @@ the user to type).
 
 ## Adding to the library
 
-When the user wants to save a new reference:
+When the user wants to save a website or screenshots, run this in the repo, one reference at a time:
 
-- **Screenshot:** copy it into `images/`, look at it, then add an entry to `src/data/designs.js`
-  keyed by the file name, with every field the other entries have.
-- **Website:** add an entry to `src/data/websites.js`, then run `npm run capture -- <id>` in the
-  repo. Set `library` when the ux-ui-agent-skills plugin has a spec for it
-  (`python3 <plugin>/scripts/design_systems.py search <name>`).
+`npm --prefix ~/Documents/zls/my_ui_ux_taste_project run add -- <link> <image files>`
+
+Give it a link, one or more image files (absolute paths), or both. Several images become one reference. It takes
+the screenshot, measures the colors, links the plugin's spec, writes the notes and saves everything, in about 20
+seconds. It prints the entry: check it against the image, and correct it in the JSON file if something is wrong.
+If it says the site couldn't be captured, ask the user for a screenshot.
+
+- To edit or delete by hand, tell the user the gallery does it: `npm run dev`, open the reference, Edit.
 - If the new reference brings a move worth reusing, add it to `TASTE.md` under the right heading.
 - Then offer to commit and push; the live gallery redeploys on every push to `main`.

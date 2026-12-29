@@ -1,47 +1,19 @@
 // Screenshots with the locally installed Google Chrome (headless).
 //
-//   npm run capture                every site in src/data/websites.js -> images/websites/<id>.png
-//   npm run capture -- stripe      one site, by id
+//   npm run capture                every website in the library -> images/websites/<id>.png
+//   npm run capture -- stripe      one website, by id
 //   node scripts/capture-sites.mjs --url https://linear.app/pricing --out /tmp/linear-pricing.png [--height 1600]
 //                                  any page, saved where you say (the ui-taste skill uses this
 //                                  to look past a website's first screen)
 //
 // Set CHROME_PATH if Chrome is installed somewhere else.
-import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, renameSync, rmSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { websites } from '../src/data/websites.js';
-
-const CHROME = process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const REPO = fileURLToPath(new URL('..', import.meta.url));
-const WIDTH = 1440;
-
-// Capture into a temporary file first, so a failed run never replaces a good screenshot.
-function capture(url, out, height) {
-  mkdirSync(dirname(out), { recursive: true });
-  const tmp = out.replace(/\.png$/i, '') + '.tmp.png';
-  rmSync(tmp, { force: true });
-  try {
-    execFileSync(CHROME, [
-      '--headless=new', '--disable-gpu', '--hide-scrollbars', '--mute-audio',
-      `--window-size=${WIDTH},${height}`, '--virtual-time-budget=8000',
-      `--screenshot=${tmp}`, url,
-    ], { stdio: 'ignore', timeout: 45000 });
-  } catch (e) {
-    rmSync(tmp, { force: true });
-    throw e;
-  }
-  if (!existsSync(tmp)) return false;
-  renameSync(tmp, out);
-  return true;
-}
+import { resolve } from 'node:path';
+import { capture } from '../server/capture.mjs';
+import { retakeScreenshot } from '../server/jobs.mjs';
+import { readWebsites } from '../server/store.mjs';
 
 const args = process.argv.slice(2);
-const option = (name) => {
-  const i = args.indexOf(name);
-  return i >= 0 ? args[i + 1] : undefined;
-};
+const option = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
 
 if (args.includes('--url')) {
   const url = option('--url');
@@ -52,26 +24,20 @@ if (args.includes('--url')) {
     process.exit(1);
   }
   try {
-    const ok = capture(url, resolve(out), height);
-    console.log(ok ? `ok   ${resolve(out)}` : `miss ${url}`);
-    process.exit(ok ? 0 : 1);
-  } catch (e) {
-    console.log(`fail ${url}: ${e.message.split('\n')[0]}`);
+    await capture(url, resolve(out), height);
+    console.log(`ok   ${resolve(out)}`);
+  } catch (error) {
+    console.log(`fail ${url}: ${error.message}`);
     process.exit(1);
   }
 } else {
-  const only = args[0];
-  const sites = websites.filter((s) => !only || s.id === only);
-  if (only && !sites.length) {
-    console.error(`No website with id "${only}" in src/data/websites.js`);
+  const [only] = args;
+  const sites = (await readWebsites()).filter((s) => !only || s.id === only);
+  if (!sites.length) {
+    console.error(`No website with id "${only}" in src/data/websites.json`);
     process.exit(1);
   }
-  for (const site of sites) {
-    try {
-      const ok = capture(site.url, resolve(REPO, 'images/websites', `${site.id}.png`), 1000);
-      console.log(ok ? `ok   ${site.id}` : `miss ${site.id}`);
-    } catch (e) {
-      console.log(`fail ${site.id}: ${e.message.split('\n')[0]}`);
-    }
+  for (const { id } of sites) {
+    await retakeScreenshot(id).then(() => console.log(`ok   ${id}`), (error) => console.log(`fail ${id}: ${error.message}`));
   }
 }

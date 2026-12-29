@@ -20,6 +20,7 @@ export default function Card({ item, onOpen }) {
           </div>
         )}
         <span className="badge">{item.kind === 'website' ? domain(item.url) : item.category}</span>
+        {item.more.length > 0 && <span className="badge shots">{item.more.length + 1} screenshots</span>}
       </div>
       <div className="card-body">
         <div className="card-head">
@@ -30,7 +31,7 @@ export default function Card({ item, onOpen }) {
             ))}
           </div>
         </div>
-        <p className="card-notes">{item.notes}</p>
+        <p className="card-notes">{item.notes || 'No notes yet.'}</p>
         <div className="card-tags">
           {item.tags.slice(0, 4).map((t) => (
             <span key={t}>{t}</span>

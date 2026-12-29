@@ -1,22 +1,13 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { domain } from './Card.jsx';
-
-const Icon = ({ d }) => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d={d} />
-  </svg>
-);
-const ICONS = {
-  prev: 'M15 18l-6-6 6-6',
-  next: 'M9 18l6-6-6-6',
-  close: 'M18 6L6 18M6 6l12 12',
-  external: 'M7 17L17 7M8 7h9v9',
-};
+import Icon from './Icon.jsx';
+import EditForm from '../studio/EditForm.jsx';
+import { LOCAL, api, isEditable, useAction } from '../studio/api.js';
 
 function toPrompt(item) {
   const lines = [
     `Design reference: ${item.title}${item.url ? ` (${item.url})` : ''}`,
-    item.file ? `Image: ${item.file}` : null,
+    `${item.more.length ? 'Images' : 'Image'}: ${[item.file, ...item.more.map((m) => m.file)].join(', ')}`,
     `Category: ${item.category}`,
     `Tags: ${item.tags.join(', ')}`,
     item.components?.length ? `Components: ${item.components.join(', ')}` : null,
@@ -25,14 +16,25 @@ function toPrompt(item) {
     item.library
       ? `Design spec: ux-ui-agent-skills library "${item.library}" (design-systems/library/${item.library}/DESIGN.md)`
       : null,
-    `Why it works: ${item.notes}`,
+    item.notes ? `Why it works: ${item.notes}` : null,
     item.steal?.length ? `Borrow:\n${item.steal.map((s) => `- ${s}`).join('\n')}` : null,
   ];
   return lines.filter(Boolean).join('\n');
 }
 
-export default function Detail({ item, onClose, onPrev, onNext }) {
+export default function Detail({ item, job, categories, onClose, onPrev, onNext }) {
   const [copied, setCopied] = useState(null);
+  const [editing, setEditing] = useState(false);
+  const [leaving, setLeaving] = useState(null);
+  const dirty = useRef(false);
+  const onDirty = useCallback((value) => { dirty.current = value; }, []);
+  // Unsaved edits are never dropped without asking.
+  const leave = (go) => {
+    if (editing && dirty.current) setLeaving(() => go);
+    else go();
+  };
+  const stopEditing = () => { setEditing(false); setLeaving(null); };
+  const { busy, error, run } = useAction();
   const closeRef = useRef(null);
   const mediaRef = useRef(null);
 
@@ -45,13 +47,19 @@ export default function Detail({ item, onClose, onPrev, onNext }) {
 
   useEffect(() => {
     const onKey = (e) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        if (leaving) setLeaving(null);
+        else if (editing) leave(stopEditing);
+        else onClose();
+      }
+      // Arrow keys belong to the text while editing.
+      if (editing || isEditable(e.target)) return;
       if (e.key === 'ArrowLeft' && onPrev) onPrev();
       if (e.key === 'ArrowRight' && onNext) onNext();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose, onPrev, onNext]);
+  }, [editing, leaving, onClose, onPrev, onNext]);
 
   const copy = async (text, key) => {
     await navigator.clipboard.writeText(text);
@@ -60,11 +68,13 @@ export default function Detail({ item, onClose, onPrev, onNext }) {
   };
 
   return (
-    <div className="overlay" onClick={onClose}>
+    <div className="overlay" onClick={() => leave(onClose)}>
       <div className="detail" role="dialog" aria-modal="true" aria-label={item.title} onClick={(e) => e.stopPropagation()}>
-        <div className="detail-media" ref={mediaRef}>
+        <div className="detail-media" ref={mediaRef} tabIndex={0} role="region" aria-label={`Screenshots of ${item.title}`}>
           {item.image ? (
-            <img src={item.image} alt={`Screenshot of ${item.title}`} />
+            [item.image, ...item.more.map((m) => m.url)].map((src, i) => (
+              <img key={src} src={src} alt={i ? `${item.title}, screenshot ${i + 1}` : `Screenshot of ${item.title}`} />
+            ))
           ) : (
             <div className="thumb-fallback big" style={{ background: item.palette[0] }}>
               <span style={{ color: item.palette[3] || '#fff' }}>{item.title}</span>
@@ -76,20 +86,39 @@ export default function Detail({ item, onClose, onPrev, onNext }) {
           <div className="detail-top">
             <p className="eyebrow">{item.kind === 'website' ? 'Website' : 'Screenshot'} · {item.category}</p>
             <div className="detail-nav">
-              <button className="icon-btn" onClick={onPrev} disabled={!onPrev} aria-label="Previous"><Icon d={ICONS.prev} /></button>
-              <button className="icon-btn" onClick={onNext} disabled={!onNext} aria-label="Next"><Icon d={ICONS.next} /></button>
-              <button className="icon-btn" ref={closeRef} onClick={onClose} aria-label="Close"><Icon d={ICONS.close} /></button>
+              <button className="icon-btn" onClick={() => leave(onPrev)} disabled={!onPrev} aria-label="Previous"><Icon name="prev" /></button>
+              <button className="icon-btn" onClick={() => leave(onNext)} disabled={!onNext} aria-label="Next"><Icon name="next" /></button>
+              <button className="icon-btn" ref={closeRef} onClick={() => leave(onClose)} aria-label="Close"><Icon name="close" /></button>
             </div>
           </div>
 
+          {LOCAL && editing ? (
+            <EditForm
+              item={item}
+              job={job}
+              categories={categories}
+              leaving={Boolean(leaving)}
+              onDirty={onDirty}
+              onStay={() => setLeaving(null)}
+              onDiscard={() => { const go = leaving; stopEditing(); go(); }}
+              onDone={stopEditing}
+              onDeleted={onClose}
+            />
+          ) : (<>
           <h2>{item.title}</h2>
           {item.url && (
             <a className="site-link" href={item.url} target="_blank" rel="noreferrer">
-              Visit {domain(item.url)} <Icon d={ICONS.external} />
+              Visit {domain(item.url)} <Icon name="external" />
             </a>
           )}
 
-          <p className="detail-notes">{item.notes}</p>
+          {(job || error) && (
+            <p className={job && job.status !== 'failed' ? 'detail-job' : 'form-error'} role={job && job.status !== 'failed' ? 'status' : 'alert'}>
+              {job && job.status !== 'failed' ? <><span className="spinner" aria-hidden="true" /> {job.step}</> : <><Icon name="alert" /> {error || job.error}</>}
+            </p>
+          )}
+
+          <p className="detail-notes">{item.notes || 'No notes yet.'}</p>
 
           {item.steal?.length > 0 && (
             <section>
@@ -128,14 +157,25 @@ export default function Detail({ item, onClose, onPrev, onNext }) {
             </section>
           )}
 
-          <section>
-            <h4>Tags</h4>
-            <div className="card-tags">{item.tags.map((t) => <span key={t}>{t}</span>)}</div>
-          </section>
+          {item.tags.length > 0 && (
+            <section>
+              <h4>Tags</h4>
+              <div className="card-tags">{item.tags.map((t) => <span key={t}>{t}</span>)}</div>
+            </section>
+          )}
 
           <button className="btn primary wide" onClick={() => copy(toPrompt(item), 'prompt')}>
             {copied === 'prompt' ? 'Copied to clipboard' : 'Copy as Claude Code prompt'}
           </button>
+          {LOCAL && (
+            <div className="edit-row">
+              <button type="button" className="btn small" onClick={() => setEditing(true)}>Edit</button>
+              <button type="button" className="btn small" disabled={Boolean(busy) || (job && job.status !== 'failed')} onClick={() => run('notes', () => api.writeNotes(item.id))}>
+                {item.notes ? 'Rewrite notes' : 'Write notes'}
+              </button>
+            </div>
+          )}
+          </>)}
         </aside>
       </div>
     </div>

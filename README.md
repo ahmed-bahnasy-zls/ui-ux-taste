@@ -12,15 +12,38 @@ npm run dev        # http://localhost:5173
 
 ## Adding references
 
-- **Screenshot:** drop the file into `images/`. It appears right away as "Untitled". Describe it in
-  `src/data/designs.js` (key = file name): title, category, tags, components, palette, typography, notes,
-  and what to borrow.
-- **Website:** add an entry to `src/data/websites.js`, then run `npm run capture -- <id>` to take a 1440×1000
-  screenshot with your local Chrome (`npm run capture` re-captures all of them). Set `library` to the
-  site's spec name in the ux-ui-agent-skills plugin, if it has one.
-- A new move worth reusing goes into `TASTE.md`.
+Open the gallery with `npm run dev`, then:
 
-Or ask Claude Code to do it from any project: "add this screenshot to my taste library".
+- **A website:** copy its link and press Cmd+V anywhere on the page. Several links at once work too.
+- **Screenshots:** drop them anywhere on the page, or paste one from the clipboard, then press Add. Several
+  screenshots become one reference, unless you choose to add them separately.
+- **Both:** with screenshots waiting, paste a link and they are saved together. Good for a site's inner pages.
+- **More screenshots later:** open a reference and drop them on it.
+
+Each one takes about 20 seconds: Chrome takes the screenshot, the colors are measured from it, and Claude writes
+the title, tags, components, typography, notes and what to borrow. Open a reference to edit any of it, retake or
+replace its screenshot, have the notes rewritten, or delete it.
+
+**Publish** sends your changes to the live site by committing and pushing only the library (`images/` and the two
+data files). The repo is public, so everything you publish is too. Until then it stays on your computer, where
+Claude Code already sees it.
+
+From a terminal, or from Claude Code in any project:
+
+```bash
+npm run add -- https://raycast.com
+npm run add -- ~/Desktop/home.png ~/Desktop/settings.png     # one reference, two screenshots
+```
+
+### How it works
+
+Adding and editing exist only in the local app: the live site is static. `server/` is a small API that runs inside
+`npm run dev` and answers only this gallery on this computer. The notes come from the `claude` command you're
+signed in to (Sonnet, about $0.03 each; set `TASTE_MODEL` to change it). It gets the screenshot and no tools, so
+nothing on a web page can make it do anything else. Without it, references are saved with colors but no notes.
+
+The data is in `src/data/designs.json` and `src/data/websites.json`, and can be edited by hand. `npm run capture`
+retakes every website's screenshot, `npm run capture -- <id>` just one.
 
 ## Using it with Claude Code
 

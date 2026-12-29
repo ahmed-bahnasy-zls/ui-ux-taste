@@ -1,4 +1,5 @@
 @import './tokens.css';
+@import './studio/studio.css';
 
 * { box-sizing: border-box; }
 html { -webkit-font-smoothing: antialiased; }
@@ -152,6 +153,7 @@ code, kbd { font-family: var(--font-mono); font-size: 0.85em; }
 
 /* Buttons */
 .btn {
+  flex-shrink: 0;
   display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
   height: var(--button-h); padding: 0 var(--space-5); border-radius: var(--radius-pill);
   border: var(--hairline) solid var(--border-strong); background: var(--surface); font-weight: 500;
@@ -183,9 +185,11 @@ code, kbd { font-family: var(--font-mono); font-size: 0.85em; }
   box-shadow: var(--shadow-dialog);
   animation: rise var(--dur-slow) var(--ease);
 }
+.detail-media:focus-visible { outline-offset: calc(var(--focus-ring) * -1); }
 .detail-media { overflow: auto; background: var(--surface-muted); display: flex; flex-direction: column; }
 /* auto margins center short images but never clip tall ones */
 .detail-media img { display: block; width: 100%; height: auto; margin: auto 0; flex-shrink: 0; }
+.detail-media img + img { border-top: var(--space-2) solid var(--surface-muted); }
 .detail-info {
   overflow: auto; padding: var(--space-6) var(--space-7) var(--space-7);
   border-left: var(--hairline) solid var(--border);

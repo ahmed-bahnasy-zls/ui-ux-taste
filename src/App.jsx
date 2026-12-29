@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { items, allTags } from './data/index.js';
 import Card from './components/Card.jsx';
 import Detail from './components/Detail.jsx';
+import AddBar from './studio/AddBar.jsx';
+import JobCard, { isWorking } from './studio/JobCard.jsx';
+import { LOCAL, isEditable, useStudio } from './studio/api.js';
 
 const TOP_TAGS = 14;
 
@@ -18,6 +20,8 @@ export default function App() {
   const [showAllTags, setShowAllTags] = useState(false);
   const [openId, setOpenId] = useState(() => decodeURIComponent(location.hash.slice(1)) || null);
   const searchRef = useRef(null);
+  const { library, jobs, changes } = useStudio();
+  const { items, tags: allTags, categories: allCategories } = library;
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -28,7 +32,7 @@ export default function App() {
       return [i.title, i.category, i.notes, i.type, i.url, ...i.tags, ...(i.steal || []), ...(i.components || [])]
         .filter(Boolean).join(' ').toLowerCase().includes(q);
     });
-  }, [kind, query, tags]);
+  }, [items, kind, query, tags]);
 
   // Keep the open card in the URL so a design can be linked directly.
   useEffect(() => {
@@ -43,7 +47,7 @@ export default function App() {
 
   useEffect(() => {
     const onKey = (e) => {
-      if (e.key === '/' && document.activeElement !== searchRef.current) {
+      if (e.key === '/' && !isEditable(document.activeElement)) {
         e.preventDefault();
         searchRef.current?.focus();
       }
@@ -60,6 +64,9 @@ export default function App() {
   };
   const openIndex = filtered.findIndex((i) => i.id === openId);
   const openItem = items.find((i) => i.id === openId);
+  const newJobs = LOCAL ? jobs.filter((job) => !job.entryId) : [];
+  const adding = newJobs.filter(isWorking);
+  const resetFilters = () => { setQuery(''); setTags([]); setKind('all'); };
 
   return (
     <div className="page">
@@ -72,6 +79,7 @@ export default function App() {
           Screenshots and websites I keep coming back to, each with notes on what makes it work and what to borrow.
           Open a card and copy it as a prompt for Claude Code.
         </p>
+        {LOCAL && <AddBar target={openItem} jobs={newJobs} changes={changes} onAdded={resetFilters} onOpen={setOpenId} />}
       </header>
 
       <div className="toolbar">
@@ -122,8 +130,9 @@ export default function App() {
         )}
       </div>
 
-      {filtered.length ? (
+      {filtered.length || adding.length ? (
         <main className="grid">
+          {LOCAL && adding.map((job) => <JobCard key={job.id} job={job} />)}
           {filtered.map((item) => (
             <Card key={item.id} item={item} onOpen={() => setOpenId(item.id)} />
           ))}
@@ -131,20 +140,24 @@ export default function App() {
       ) : (
         <div className="empty">
           <p>Nothing matches these filters.</p>
-          <button className="btn" onClick={() => { setQuery(''); setTags([]); setKind('all'); }}>
+          <button className="btn" onClick={resetFilters}>
             Reset filters
           </button>
         </div>
       )}
 
-      <footer className="foot">
-        Add a screenshot: drop it into <code>images/</code>, then describe it in <code>src/data/designs.js</code>. Add a site:
-        edit <code>src/data/websites.js</code> and run <code>npm run capture</code>.
-      </footer>
+      {!LOCAL && (
+        <footer className="foot">
+          To add, edit or delete references, open the gallery on your computer with <code>npm run dev</code>.
+        </footer>
+      )}
 
       {openItem && (
         <Detail
+          key={openItem.id}
           item={openItem}
+          job={jobs.find((job) => job.entryId === openItem.id)}
+          categories={allCategories}
           onClose={() => setOpenId(null)}
           onPrev={openIndex > 0 ? () => setOpenId(filtered[openIndex - 1].id) : null}
           onNext={openIndex >= 0 && openIndex < filtered.length - 1 ? () => setOpenId(filtered[openIndex + 1].id) : null}

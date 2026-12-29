@@ -11,6 +11,8 @@
   --line: #e2ded5;
   --line-strong: #cfc9bd;
   --rust: #b5452a;
+  --red: #9b1c1c;
+  --red-hover: #7f1515;
 
   /* Color semantics */
   --bg: var(--paper);
@@ -25,6 +27,9 @@
   --border-strong: var(--line-strong);
   --accent: var(--rust);
   --focus: var(--rust);
+  --destructive: var(--red);
+  --destructive-hover: var(--red-hover);
+  --veil: rgb(246 244 239 / 0.9);
   --scrim: rgb(26 24 20 / 0.55);
   --swatch-edge: rgb(0 0 0 / 0.08);
 
@@ -72,7 +77,15 @@
   --dot: 6px;
   --swatch-sm: 14px;
   --swatch-md: 22px;
+  --icon: 16px;
   --icon-btn: 36px;
+  --add-pill-h: 60px;
+  --add-w: 640px;
+  --tray-w: 104px;
+  --tray-h: 72px;
+  --tray-remove: 24px;
+  --button-sm-h: 36px;
+  --drop-dash: 2px;
   --control-h: 42px;
   --button-h: 44px;
   --card-min: 300px;
@@ -110,4 +123,5 @@
   --dur-slow: 0.3s;
   --dur-slower: 0.6s;
   --dur-press: 0.1s;
+  --dur-spin: 0.9s;
 }

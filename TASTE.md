@@ -3,8 +3,8 @@
 My references, distilled. This is a menu, not a rulebook: for each piece of work, pick the 2-3
 references that fit the subject, borrow 1-3 of their moves on purpose, and leave the rest.
 
-- Every reference, with palette, typography, components and notes: `src/data/designs.js`
-  (screenshots in `images/`) and `src/data/websites.js` (websites, screenshots in `images/websites/`).
+- Every reference, with palette, typography, components and notes: `src/data/designs.json`
+  (screenshots in `images/`) and `src/data/websites.json` (websites, screenshots in `images/websites/`).
 - Each website also has a full measured spec in the ux-ui-agent-skills plugin, named by its `library` field.
 - The `ui-taste` skill in `skills/ui-taste/` is how Claude Code uses all of this.
 
