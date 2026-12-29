@@ -218,5 +218,16 @@
     "type": "Neutral grotesk, two-tone headings",
     "notes": "Charcoal (not black) with muted mint green. Headings split into white + green words. 3D document illustration and pricing cards.",
     "steal": ["Two-tone headings (white + accent)", "Charcoal #1B1B1B instead of black", "Muted mint as the only accent"]
+  },
+  "gradient-cta-with-black-footer-b0f18f34.webp": {
+    "title": "Gradient CTA with black footer",
+    "category": "Landing page",
+    "tags": ["Light", "Gradient", "Serif", "Warm", "Rounded", "Purple"],
+    "components": ["Top nav", "CTA band", "Buttons", "Footer", "Logo mark", "Link directory", "Cards"],
+    "palette": ["#FBF9CA", "#000000", "#FFFFFF", "#9085AD", "#F1804D"],
+    "type": "Bold high-contrast serif headline with a clean grotesk for nav and links",
+    "notes": "A soft mesh gradient runs from lavender through pale yellow to orange behind a centered serif headline and one black pill button. A rounded black footer card sits on the gradient and holds three link columns in white on black. The heavy serif against the plain sans UI gives the page a clear hierarchy.",
+    "steal": ["Mesh gradient from #9085AD to #FBF9CA to #F1804D behind the CTA", "Single black pill button as the only strong action", "Rounded black footer card with muted gray column headings", "Bold serif headline paired with a small grotesk nav"],
+    "added": "2026-12-29T09:20:48.938Z"
   }
 }
